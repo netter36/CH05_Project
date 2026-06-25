@@ -26,6 +26,14 @@ void ACh05PlayerController::BeginPlay()
 	{
 		ShowMainMenu(false);
 	}
+
+	GetWorld()->GetTimerManager().SetTimer(
+		BuffHUDTimerHandle,
+		this,
+		&ACh05PlayerController::UpdateBuffHUD,
+		0.1f,
+		true
+	);
 }
 
 UUserWidget* ACh05PlayerController::GetHUDWidget() const
@@ -137,4 +145,37 @@ void ACh05PlayerController::StartGame()
 
 	UGameplayStatics::OpenLevel(GetWorld(), FName("BasicLevel"));
 	SetPause(false);
+}
+
+void ACh05PlayerController::ShowBuffHUD(const FName& BuffName, const float Duration)
+{
+	if (BuffDurations.Contains(BuffName))
+	{
+		BuffDurations[BuffName] = FMath::Max(BuffDurations[BuffName], Duration);
+	}
+	else
+	{
+		BuffDurations.Add(BuffName, Duration);
+	}
+}
+
+void ACh05PlayerController::UpdateBuffHUD()
+{
+	FString BuffsString;
+
+	for (auto& Pair : BuffDurations)
+	{
+		Pair.Value -= 0.1f;
+		if (Pair.Value > 0.0f)
+		{
+			BuffsString += FString::Printf(TEXT("%s: %.1f\n"), *Pair.Key.ToString(), Pair.Value);
+		}
+	}
+
+	if (!HUDWidgetInstance) return;
+
+	if (UTextBlock* BuffsText = Cast<UTextBlock>(HUDWidgetInstance->GetWidgetFromName("Text_Buffs")))
+	{
+		BuffsText->SetText(FText::FromString(BuffsString));
+	}
 }

@@ -54,7 +54,17 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Menu")
 	void StartGame();
+	
+	void ShowBuffHUD(const FName& BuffName, const float Duration);
 
 protected:
 	virtual void BeginPlay() override;
+	
+private:
+	FTimerHandle BuffHUDTimerHandle;
+	
+	UPROPERTY()
+	TMap<FName, float> BuffDurations = TMap<FName, float>();
+	
+	void UpdateBuffHUD();
 };

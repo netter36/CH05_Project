@@ -26,10 +26,6 @@ ACh05Character::ACh05Character()
 	OverheadWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("OverheadWidget"));
 	OverheadWidget->SetupAttachment(GetMesh());
 	OverheadWidget->SetWidgetSpace(EWidgetSpace::Screen);
-	
-	FrontWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("FrontWidget"));
-	FrontWidget->SetupAttachment(GetMesh());
-	FrontWidget->SetWidgetSpace(EWidgetSpace::Screen);
 
 	NormalSpeed = 600.0f;
 	SprintSpeedMultiplier = 1.5f;
@@ -115,7 +111,9 @@ void ACh05Character::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 
 void ACh05Character::Move(const FInputActionValue& Value)
 {
-	const FVector2D MovementVector = Value.Get<FVector2D>();
+	FVector2D MovementVector = Value.Get<FVector2D>();
+
+	MovementVector *= bIsControlReversed ? -1.0f : 1.0f;
 
 	if (!FMath::IsNearlyZero(MovementVector.X))
 		AddMovementInput(GetActorForwardVector(), MovementVector.X);
@@ -189,30 +187,49 @@ float ACh05Character::TakeDamage(const float DamageAmount, FDamageEvent const& D
 	return ActualDamage;
 }
 
-void ACh05Character::ApplySlowEffect(float SlowFactor, float Duration)
+void ACh05Character::ApplySlowEffect(FName BuffName, float SlowFactor, float Duration)
 {
-	if (GetCharacterMovement())
+	if (!GetCharacterMovement()) return;
+	
+	if (!GetWorldTimerManager().IsTimerActive(SlowEffectTimerHandle))
 	{
-		if (GetWorldTimerManager().IsTimerActive(SlowEffectTimerHandle))
-		{
-			GetWorldTimerManager().ClearTimer(SlowEffectTimerHandle);
-		}
-		else
-		{
-			SlowSpeedFactor *= SlowFactor;
-			GetCharacterMovement()->MaxWalkSpeed *= SlowFactor;
-		}
-
-		GetWorldTimerManager().SetTimer(SlowEffectTimerHandle, [this, SlowFactor]()
-		{
-			if (GetCharacterMovement())
-			{
-				SlowSpeedFactor /= SlowFactor;
-				GetCharacterMovement()->MaxWalkSpeed /= SlowFactor;
-			}
-		}, Duration, false);
+		SlowSpeedFactor *= SlowFactor;
+		GetCharacterMovement()->MaxWalkSpeed *= SlowFactor;
 	}
+	
+	if (ACh05PlayerController* PlayerController = Cast<ACh05PlayerController>(GetController()))
+	{
+		PlayerController->ShowBuffHUD(BuffName, Duration);
+	}
+
+	GetWorldTimerManager().SetTimer(SlowEffectTimerHandle, [this, SlowFactor]()
+	{
+		if (GetCharacterMovement())
+		{
+			SlowSpeedFactor /= SlowFactor;
+			GetCharacterMovement()->MaxWalkSpeed /= SlowFactor;
+		}
+	}, Duration, false);
 }
+
+void ACh05Character::ReverseControls(FName BuffName, float Duration)
+{
+	if (!GetWorldTimerManager().IsTimerActive(ReverseControlTimerHandle))
+	{
+		bIsControlReversed = true;
+	}
+
+	if (ACh05PlayerController* PlayerController = Cast<ACh05PlayerController>(GetController()))
+	{
+		PlayerController->ShowBuffHUD(BuffName, Duration);
+	}
+
+	GetWorldTimerManager().SetTimer(ReverseControlTimerHandle, [this]()
+	{
+		bIsControlReversed = false;
+	}, Duration, false);
+}
+
 
 void ACh05Character::OnDeath()
 {

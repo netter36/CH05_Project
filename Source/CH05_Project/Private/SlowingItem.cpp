@@ -12,10 +12,12 @@ ASlowingItem::ASlowingItem()
 void ASlowingItem::ActivateItem(AActor* Activator)
 {
 	if (!Activator || !Activator->ActorHasTag("Player")) return;
+	
+	Super::ActivateItem(Activator);
 
 	if (ACh05Character* PlayerCharacter = Cast<ACh05Character>(Activator))
 	{
-		PlayerCharacter->ApplySlowEffect(SlowFactor, SlowDuration);
+		PlayerCharacter->ApplySlowEffect(ItemType, SlowFactor, SlowDuration);
 	}
 
 	DestroyItem();

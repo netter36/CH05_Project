@@ -1,7 +1,6 @@
 #include "ReverseControlItem.h"
 
 #include "Ch05Character.h"
-#include "Ch05PlayerController.h"
 
 AReverseControlItem::AReverseControlItem()
 {
@@ -13,12 +12,11 @@ void AReverseControlItem::ActivateItem(AActor* Activator)
 {
 	if (!Activator || !Activator->ActorHasTag("Player")) return;
 
+	Super::ActivateItem(Activator);
+
 	if (ACh05Character* PlayerCharacter = Cast<ACh05Character>(Activator))
 	{
-		if (ACh05PlayerController* PlayerController = Cast<ACh05PlayerController>(PlayerCharacter->GetController()))
-		{
-			PlayerController->ReverseControls(ReverseDuration);
-		}
+		PlayerCharacter->ReverseControls(ItemType, ReverseDuration);
 	}
 
 	DestroyItem();

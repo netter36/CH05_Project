@@ -24,16 +24,14 @@ public:
 	UCameraComponent* CameraComponent;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
 	UWidgetComponent* OverheadWidget;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
-	UWidgetComponent* FrontWidget;
 	
 	UFUNCTION(BlueprintPure, Category = "Health")
 	int32 GetHealth() const;
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void AddHealth(float Amount);
 	
-	void ApplySlowEffect(float SlowFactor, float Duration);
+	void ApplySlowEffect(FName BuffName, float SlowFactor, float Duration);
+	void ReverseControls(FName BuffName, float Duration);
 
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
@@ -74,5 +72,8 @@ private:
 	float SprintSpeed;
 	float SlowSpeedFactor;
 	
+	bool bIsControlReversed;
+	
 	FTimerHandle SlowEffectTimerHandle;
+	FTimerHandle ReverseControlTimerHandle;
 };

@@ -12,6 +12,8 @@ void AHealingItem::ActivateItem(AActor* Activator)
 {
 	if (!Activator || !Activator->ActorHasTag("Player")) return;
 	
+	Super::ActivateItem(Activator);
+	
 	if (ACh05Character* PlayerCharacter = Cast<ACh05Character>(Activator))
 	{
 		PlayerCharacter->AddHealth(HealAmount);
